@@ -196,6 +196,27 @@ const Navigation = ({ forceBehind = false }: NavigationProps) => {
                       >
                         Productions
                       </Link>
+                      <Link 
+                        to="/pcsim"
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          setOpenDropdown(null);
+                        }}
+                        className={`block px-6 py-3 pl-12 hover:bg-white/20 transition-colors text-sm font-semibold ${
+                          isDarkBackground ? "text-white" : "text-black"
+                        }`}
+                      >
+                        Cost Simulation
+                      </Link>
+                      <Link 
+                        to="/pcsim"
+                        onClick={() => setOpenDropdown(null)}
+                        className={`block px-6 py-3 hover:bg-white/20 transition-colors text-sm font-semibold ${
+                          isDarkBackground ? "text-white" : "text-black"
+                        }`}
+                      >
+                        Production Cost Simulation
+                      </Link>
                     </div>
                   )}
 
@@ -317,7 +338,16 @@ const Navigation = ({ forceBehind = false }: NavigationProps) => {
                           isDarkBackground ? "text-white" : "text-black"
                         }`}
                       >
-                        Productions
+                        Cost Simulation
+                      </Link>
+                      <Link 
+                        to="/pcsim"
+                        onClick={() => setOpenDropdown(null)}
+                        className={`block px-6 py-3 hover:bg-white/20 transition-colors text-sm font-semibold ${
+                          isDarkBackground ? "text-white" : "text-black"
+                        }`}
+                      >
+                        Production Cost Simulation
                       </Link>
                     </div>
                   </div>
