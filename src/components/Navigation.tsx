@@ -206,7 +206,7 @@ const Navigation = ({ forceBehind = false }: NavigationProps) => {
                           isDarkBackground ? "text-white" : "text-black"
                         }`}
                       >
-                        Cost Simulation
+                        Productions
                       </Link>
                       <Link 
                         to="/pcsim"
@@ -338,7 +338,7 @@ const Navigation = ({ forceBehind = false }: NavigationProps) => {
                           isDarkBackground ? "text-white" : "text-black"
                         }`}
                       >
-                        Cost Simulation
+                        Productions
                       </Link>
                       <Link 
                         to="/pcsim"

@@ -148,6 +148,28 @@ const Contact = () => {
 
     setIsLoading(true);
 
+    const formatContactError = (error: unknown) => {
+      const message =
+        error instanceof Error
+          ? error.message
+          : typeof error === 'string'
+          ? error
+          : 'Failed to send message. Please try again later.';
+
+      const normalized = message.toLowerCase();
+      if (normalized.includes('toxic') || normalized.includes('moderasi')) {
+        return 'Toxic word detected.';
+      }
+      if (normalized.includes('duplicate')) {
+        return 'Duplicate message detected.';
+      }
+      if (normalized.includes('timeout') || normalized.includes('abort')) {
+        return 'Request timed out. Please try again later.';
+      }
+
+      return message;
+    };
+
     try {
       // Hit backend contact message endpoint
       await sendContactMessage({
@@ -167,7 +189,7 @@ const Contact = () => {
       });
     } catch (error) {
       console.error('Error sending email:', error);
-      toast.error('❌ Failed to send message. Please try again later.');
+      toast.error(formatContactError(error));
     } finally {
       setIsLoading(false);
     }

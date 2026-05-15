@@ -6,6 +6,7 @@ export const API_BASE_URL =
   envApiBaseUrl ||
   (typeof import.meta !== 'undefined' && import.meta.env?.DEV ? '/api' : undefined) ||
   'https://cscorp.bgeodev.cloud/api';
+
 export const STORAGE_BASE_URL = 'https://cscorp.bgeodev.cloud/storage';
 
 // Production API Endpoints
@@ -49,7 +50,7 @@ export const SOSMEDS_API = {
 };
 
 // Contact form message API endpoint
-export const CONTACT_MESSAGE_API = `${API_BASE_URL}/send-message`;
+export const CONTACT_MESSAGE_API = 'http://127.0.0.1:8000/api/send-message';
 
 export interface Client {
   id: number;

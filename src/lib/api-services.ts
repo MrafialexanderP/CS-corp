@@ -366,12 +366,15 @@ export async function sendContactMessage(
 
     clearTimeout(timeoutId);
 
+    const data = await response.json().catch(() => null);
+
     if (!response.ok) {
-      throw new Error(`Failed to send contact message: ${response.statusText}`);
+      const message =
+        data?.message || data?.error || `Failed to send contact message: ${response.statusText}`;
+      throw new Error(message);
     }
 
-    const data = (await response.json()) as ContactMessageResponse;
-    return data;
+    return data as ContactMessageResponse;
   } catch (error) {
     console.error('Error sending contact message:', error);
     throw error;

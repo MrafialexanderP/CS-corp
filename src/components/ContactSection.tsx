@@ -99,6 +99,7 @@ const ContactSection = () => {
     phone: '',
     message: '',
   });
+  
   const [isLoading, setIsLoading] = useState(false);
   const [contactData, setContactData] = useState<Contact | null>(null);
   const [sosmeds, setSosmeds] = useState<Sosmed[]>([]);
@@ -124,6 +125,28 @@ const ContactSection = () => {
   const isFormValid = () => {
     const { isValid } = validateContactForm(formData);
     return isValid;
+  };
+
+  const formatContactError = (error: unknown) => {
+    const message =
+      error instanceof Error
+        ? error.message
+        : typeof error === 'string'
+        ? error
+        : 'Failed to send message. Please try again later.';
+
+    const normalized = message.toLowerCase();
+    if (normalized.includes('toxic') || normalized.includes('moderasi')) {
+      return 'Toxic word detected.';
+    }
+    if (normalized.includes('duplicate')) {
+      return 'Duplicate message detected.';
+    }
+    if (normalized.includes('timeout') || normalized.includes('abort')) {
+      return 'Request timed out. Please try again later.';
+    }
+
+    return message;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -155,7 +178,7 @@ const ContactSection = () => {
       });
     } catch (error) {
       console.error('Error sending message:', error);
-      toast.error('Failed to send message. Please try again later.');
+      toast.error(formatContactError(error));
     } finally {
       setIsLoading(false);
     }

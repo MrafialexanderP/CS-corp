@@ -9,6 +9,13 @@ export default defineConfig(({ mode }) => ({
     host: "::",
     port: 8080,
     proxy: {
+      // Local development: route /api/send-message to local Laravel backend
+      "/api/send-message": {
+        target: "http://localhost:8000",
+        changeOrigin: true,
+        secure: false,
+      },
+      // Production endpoints: route other /api calls to production server
       "/api": {
         target: "https://cscorp.bgeodev.cloud",
         changeOrigin: true,

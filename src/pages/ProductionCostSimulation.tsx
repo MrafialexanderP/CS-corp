@@ -80,7 +80,7 @@ const ProductionCostSimulation = () => {
         complexity_level: data.complexity_level.toLowerCase(),
       };
 
-      const response = await fetch("http://127.0.0.1:5000/predict", {
+      const response = await fetch("http://127.0.0.1:5000/predict-production", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -106,7 +106,7 @@ const ProductionCostSimulation = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-slate">
       <Navigation />
 
       {/* Header Section */}
@@ -369,14 +369,14 @@ const ProductionCostSimulation = () => {
                       {/* Estimated Workers */}
                       <div className="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-lg border border-green-200">
                         <p className="text-sm text-green-600 font-medium mb-2">Workers Needed</p>
-                        <p className="text-3xl font-bold text-green-900">{result.estimated_workers}</p>
+                        <p className="text-3xl font-bold text-green-900">{result.estimated_workers} {result.estimated_workers === 1 ? 'Worker' : 'Workers'}</p>
                         <p className="text-xs text-green-500 mt-2">Number of workers required</p>
                       </div>
 
                       {/* Production Days */}
                       <div className="bg-gradient-to-br from-orange-50 to-orange-100 p-6 rounded-lg border border-orange-200">
                         <p className="text-sm text-orange-600 font-medium mb-2">Production Days</p>
-                        <p className="text-3xl font-bold text-orange-900">{result.estimated_days}</p>
+                        <p className="text-3xl font-bold text-orange-900">{result.estimated_days} {result.estimated_days === 1 ? 'Day' : 'Days'}</p>
                         <p className="text-xs text-orange-500 mt-2">Estimated duration in days</p>
                       </div>
                     </div>
