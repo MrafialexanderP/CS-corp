@@ -8,6 +8,7 @@ interface Item {
   title?: string;
   subtitle?: string;
   height?: number;
+  year?: string;
 }
 
 interface CustomMasonryProps {
@@ -68,6 +69,11 @@ const CustomMasonry: React.FC<CustomMasonryProps> = ({
                     className="w-full h-full object-cover"
                     sizes="(min-width: 1024px) 33vw, 100vw"
                   />
+                  {item.year && (
+                    <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-md text-white text-[10px] font-semibold px-2.5 py-1 rounded-full border border-white/10 z-10 shadow-lg">
+                      {item.year}
+                    </div>
+                  )}
                   {(item.title || item.subtitle) && (
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 transition-all duration-300">
                       {item.title && (<h3 className="font-bold text-sm text-white line-clamp-2">{item.title}</h3>)}
@@ -101,6 +107,11 @@ const CustomMasonry: React.FC<CustomMasonryProps> = ({
                       className="w-full h-full object-cover"
                       sizes="(min-width: 1024px) 33vw, 100vw"
                     />
+                    {item.year && (
+                      <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-md text-white text-[10px] font-semibold px-2.5 py-1 rounded-full border border-white/10 z-10 shadow-lg">
+                        {item.year}
+                      </div>
+                    )}
                     {(item.title || item.subtitle) && (
                       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 transition-all duration-300">
                         {item.title && (<h3 className="font-bold text-sm text-white line-clamp-2">{item.title}</h3>)}

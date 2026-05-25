@@ -3,11 +3,18 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Navigation from '@/components/Navigation';
 import CustomMasonry from '@/components/CustomMasonry';
 import Footer from '@/components/Footer';
-import { X, ChevronLeft, ChevronRight, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon, Filter, ArrowUpDown } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { fetchEvents } from '@/lib/api-services';
 import type { Event, EventImage } from '@/lib/api-constants';
 import { getImageUrl } from '@/lib/api-constants';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface EventItem {
   id: string;
@@ -30,6 +37,8 @@ const OurEvents = () => {
   const [selectedEvent, setSelectedEvent] = useState<SelectedEventData | null>(null);
   const [slideIndex, setSlideIndex] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
+  const [filterYear, setFilterYear] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<string>("newest");
   const isMobile = useIsMobile();
   const itemsPerPage = isMobile ? 4 : 13;
 
@@ -71,9 +80,34 @@ const OurEvents = () => {
         client: event.client,
         year: year,
         location: undefined, // Not in API, keeping optional
+        // Add raw date for better sorting
+        date: event.tanggal ? new Date(event.tanggal).getTime() : 0,
       };
-    });
+    }).sort((a, b) => b.date - a.date); // Default to newest
   }, [eventsData]);
+
+  // Derived filtered and sorted items
+  const filteredEvents = useMemo(() => {
+    let result = [...events];
+    
+    if (filterYear !== "all") {
+      result = result.filter(event => event.year === filterYear);
+    }
+    
+    if (sortBy === "newest") {
+      result.sort((a, b) => b.date - a.date);
+    } else {
+      result.sort((a, b) => a.date - b.date);
+    }
+    
+    return result;
+  }, [events, filterYear, sortBy]);
+
+  // Get available years for filter
+  const availableYears = useMemo(() => {
+    const years = events.map(e => e.year).filter(y => y !== '');
+    return Array.from(new Set(years)).sort((a, b) => b.localeCompare(a));
+  }, [events]);
 
   // Load events from API
   useEffect(() => {
@@ -96,10 +130,10 @@ const OurEvents = () => {
   }, []);
 
   // Pagination logic for mobile
-  const totalPages = Math.ceil(events.length / itemsPerPage);
+  const totalPages = Math.ceil(filteredEvents.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const paginatedEvents = events.slice(startIndex, endIndex);
+  const paginatedEvents = filteredEvents.slice(startIndex, endIndex);
 
   const handleNextPage = () => {
     if (currentPage < totalPages) {
@@ -151,12 +185,16 @@ const OurEvents = () => {
     return () => clearInterval(interval);
   }, [selectedEvent]);
 
+  // Reset infinite scroll and visible items when filters change
+  useEffect(() => {
+    if (isMobile) return;
+    setVisibleEvents(filteredEvents.slice(0, INITIAL_LOAD_COUNT));
+    setCurrentPage(1);
+  }, [isMobile, filteredEvents]);
+
   // Initialize and handle infinite scroll for desktop only
   useEffect(() => {
     if (isMobile) return; // keep mobile behavior intact
-
-    // Initial load
-    setVisibleEvents(prev => (prev.length ? prev : events.slice(0, INITIAL_LOAD_COUNT)));
 
     const target = loadMoreRef.current;
     if (!target) return;
@@ -166,8 +204,8 @@ const OurEvents = () => {
         const entry = entries[0];
         if (entry.isIntersecting) {
           setVisibleEvents((prev) => {
-            if (prev.length >= events.length) return prev;
-            const next = events.slice(0, Math.min(prev.length + LOAD_MORE_COUNT, events.length));
+            if (prev.length >= filteredEvents.length) return prev;
+            const next = filteredEvents.slice(0, Math.min(prev.length + LOAD_MORE_COUNT, filteredEvents.length));
             return next;
           });
         }
@@ -181,7 +219,7 @@ const OurEvents = () => {
 
     observer.observe(target);
     return () => observer.disconnect();
-  }, [isMobile, events]);
+  }, [isMobile, filteredEvents]);
 
   return (
     <div className="min-h-screen bg-white">
@@ -213,8 +251,48 @@ const OurEvents = () => {
 
       {/* Masonry Gallery */}
       <section className="py-12 sm:py-16 md:py-20">
-        {/* Status messages centered */}
         <div className="max-w-7xl mx-auto px-6">
+          {/* Filter & Sort Controls */}
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="flex flex-col sm:flex-row items-start sm:items-center justify-end gap-3 mb-10"
+          >
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 ml-1">
+                <Filter size={12} /> Filter
+              </span>
+              <Select value={filterYear} onValueChange={setFilterYear}>
+                <SelectTrigger className="w-full sm:w-[140px] bg-white/80 backdrop-blur-sm border-gray-200 shadow-sm rounded-full text-sm font-medium hover:bg-white transition-all">
+                  <SelectValue placeholder="Year" />
+                </SelectTrigger>
+                <SelectContent className="bg-white/95 backdrop-blur-md border-white/20 shadow-xl rounded-2xl">
+                  <SelectItem value="all">All Years</SelectItem>
+                  {availableYears.map(year => (
+                    <SelectItem key={year} value={year}>{year}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 ml-1">
+                <ArrowUpDown size={12} /> Sort
+              </span>
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger className="w-full sm:w-[160px] bg-white/80 backdrop-blur-sm border-gray-200 shadow-sm rounded-full text-sm font-medium hover:bg-white transition-all">
+                  <SelectValue placeholder="Sort by" />
+                </SelectTrigger>
+                <SelectContent className="bg-white/95 backdrop-blur-md border-white/20 shadow-xl rounded-2xl">
+                  <SelectItem value="newest">Newest First</SelectItem>
+                  <SelectItem value="oldest">Oldest First</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </motion.div>
+
+          {/* Status messages centered */}
           {loading && (
             <div className="text-center py-12">
               <p className="text-gray-600">Loading events...</p>
@@ -247,8 +325,13 @@ const OurEvents = () => {
                       className="bg-white rounded-xl overflow-hidden shadow-lg cursor-pointer hover:shadow-xl transition-shadow"
                       onClick={() => handleEventClick(event)}
                     >
-                      <div className="w-full h-64 overflow-hidden rounded-t-xl bg-gray-100">
+                      <div className="w-full h-64 overflow-hidden rounded-t-xl bg-gray-100 relative">
                         <img src={event.img} alt={event.title} className="w-full h-full object-cover" />
+                        {event.year && (
+                          <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-md text-white text-[10px] font-semibold px-2.5 py-1 rounded-full border border-white/10 z-10 shadow-lg">
+                            {event.year}
+                          </div>
+                        )}
                       </div>
                       <div className="p-4">
                         <h3 className="text-gray-900 font-bold text-lg mb-1 line-clamp-2">{event.title}</h3>
@@ -307,7 +390,7 @@ const OurEvents = () => {
               <>
                 <div className="w-full px-6">
                   <CustomMasonry
-                    items={visibleEvents.length ? visibleEvents : events.slice(0, INITIAL_LOAD_COUNT)}
+                    items={visibleEvents}
                     onItemClick={(item) => handleEventClick(item as EventItem)}
                     columns={3}
                   />
