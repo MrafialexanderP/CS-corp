@@ -10,7 +10,7 @@ All colors MUST be HSL.
   /* Force scrollbar space to always be reserved */
   html {
     overflow-y: scroll;
-    scrollbar-gutter: stable both-edges;
+    scrollbar-gutter: stable;
   }
 
   body[data-scroll-locked] {
